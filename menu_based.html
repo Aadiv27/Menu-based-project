@@ -1,0 +1,2717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevOps Multi-Tool Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            --success-gradient: linear-gradient(135deg, #00cec9 0%, #55a3ff 100%);
+            --error-gradient: linear-gradient(135deg, #fd79a8 0%, #e84393 100%);
+            --dark-bg: #1a1a2e;
+            --sidebar-bg: #16213e;
+            --card-bg: rgba(255, 255, 255, 0.1);
+            --text-light: #ffffff;
+            --text-dark: #333;
+            --border-radius: 15px;
+            --box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            --backdrop-filter: blur(8px);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #667eea 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            color: var(--text-light);
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Glass morphism effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--border-radius);
+        }
+
+        /* Header */
+        .header {
+            background: var(--primary-gradient);
+            padding: 2rem;
+            text-align: center;
+            border-radius: var(--border-radius);
+            margin: 1rem;
+            box-shadow: var(--box-shadow);
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Layout */
+        .container {
+            display: flex;
+            min-height: 100vh;
+            gap: 1rem;
+            padding: 1rem;
+        }
+
+        .sidebar {
+            width: 300px;
+            background: var(--sidebar-bg);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            height: fit-content;
+            position: sticky;
+            top: 1rem;
+            animation: slideInLeft 0.8s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from { transform: translateX(-50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .main-content {
+            flex: 1;
+            animation: fadeIn 1s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Menu */
+        .menu-item {
+            display: block;
+            width: 100%;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            background: transparent;
+            color: var(--text-light);
+            border: 2px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            text-align: left;
+            font-size: 1rem;
+        }
+
+        .menu-item:hover {
+            background: var(--secondary-gradient);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .menu-item.active {
+            background: var(--success-gradient);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* SSH Connection */
+        .ssh-connection {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: var(--card-bg);
+            border-radius: 10px;
+            backdrop-filter: var(--backdrop-filter);
+        }
+
+        .ssh-connection h3 {
+            margin-bottom: 1rem;
+            color: #ffd700;
+        }
+
+        .input-group {
+            margin-bottom: 1rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .input-group input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: var(--secondary-gradient);
+            color: var(--text-light);
+        }
+
+        .btn-success {
+            background: var(--success-gradient);
+            color: var(--text-light);
+        }
+
+        .btn-danger {
+            background: var(--error-gradient);
+            color: var(--text-light);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            margin: 1rem 0;
+            box-shadow: var(--box-shadow);
+            backdrop-filter: var(--backdrop-filter);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(31, 38, 135, 0.5);
+        }
+
+        .card h3 {
+            margin-bottom: 1rem;
+            color: #ffd700;
+        }
+
+        /* Feature grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .feature-card {
+            background: var(--secondary-gradient);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: var(--box-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(transparent, rgba(255,255,255,0.1), transparent);
+            animation: rotate 4s linear infinite;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature-card ul {
+            list-style: none;
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature-card ul li {
+            margin: 0.5rem 0;
+            opacity: 0.9;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            padding: 0.8rem 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-button:hover, .tab-button.active {
+            background: var(--secondary-gradient);
+            transform: translateY(-2px);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Command output */
+        .command-output {
+            background: #2d3748;
+            color: #68d391;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            border-left: 4px solid #68d391;
+            margin: 1rem 0;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        /* Status indicators */
+        .status {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin: 0.5rem 0;
+            text-align: center;
+        }
+
+        .status.success {
+            background: var(--success-gradient);
+            color: white;
+        }
+
+        .status.error {
+            background: var(--error-gradient);
+            color: white;
+        }
+
+        .status.info {
+            background: var(--secondary-gradient);
+            color: white;
+        }
+
+        /* Loading animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Media queries */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                position: static;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+        }
+
+        /* Scrollbar customization */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--secondary-gradient);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-gradient);
+        }
+
+        /* Floating action button */
+        .fab {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            background: var(--success-gradient);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .fab:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+
+        /* Hide content initially */
+        .tool-content {
+            display: none;
+        }
+
+        .tool-content.active {
+            display: block;
+        }
+
+        /* Image preview */
+        .image-preview {
+            max-width: 100%;
+            border-radius: 10px;
+            margin: 1rem 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        /* Form styling */
+        .form-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-row .input-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1>🚀 Advanced DevOps Multi-Tool Platform</h1>
+        <p>Your all-in-one solution for Media Sender, Linux operations, Docker management, and AI assistance</p>
+    </div>
+
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <h2 style="color: #ffd700; margin-bottom: 1.5rem;">🚀 DevOps Multi-Tool</h2>
+            <!-- Menu -->
+            <nav>
+                <button class="menu-item active" onclick="showTool(event, 'home')" data-tool="home" aria-label="Home">🏠 Home</button>
+                <button class="menu-item" onclick="showTool(event, 'media-sender')" data-tool="media-sender" aria-label="Media Sender Tool">📱 Media Sender Tool</button>
+                <button class="menu-item" onclick="showTool(event, 'linux-commander')" data-tool="linux-commander" aria-label="Linux Commander">🐧 Linux Commander</button>
+                <button class="menu-item" onclick="showTool(event, 'docker-manager')" data-tool="docker-manager" aria-label="Docker Manager">🐳 Docker Manager</button>
+                <button class="menu-item" onclick="showTool(event, 'ai-prompt')" data-tool="ai-prompt" aria-label="AI Prompt Engineer">🤖 AI Prompt Engineer</button>
+                <button class="menu-item" onclick="showTool(event, 'ansible')" data-tool="ansible" aria-label="Ansible">🔧 Ansible</button>
+                <button class="menu-item" onclick="showTool(event, 'terraform')" data-tool="terraform" aria-label="Terraform">🏗️ Terraform</button>
+                <button class="menu-item" onclick="showTool(event, 'kubernetes')" data-tool="kubernetes" aria-label="Kubernetes">☸️ Kubernetes</button>
+                <button class="menu-item" onclick="showTool(event, 'computer-vision')" data-tool="computer-vision" aria-label="Computer Vision">👁️ Computer Vision</button>
+            </nav>
+
+            <!-- SSH Connection -->
+            <div class="ssh-connection">
+                <h3>🔒 SSH Connection Setup</h3>
+                <div class="input-group">
+                    <label>🌐 Host/IP Address</label>
+                    <input type="text" id="ssh-host" placeholder="192.168.1.100">
+                </div>
+                <div class="input-group">
+                    <label>👤 Username</label>
+                    <input type="text" id="ssh-username" placeholder="ubuntu">
+                </div>
+                <div class="input-group">
+                    <label>🔌 Port</label>
+                    <input type="number" id="ssh-port" value="22" min="1" max="65535">
+                </div>
+                <div class="input-group">
+                    <label>🔐 Password</label>
+                    <input type="password" id="ssh-password" placeholder="Password">
+                </div>
+                <button class="btn btn-primary" onclick="testSSHConnection()">🔗 Test SSH Connection</button>
+                <div id="ssh-status"></div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Home -->
+            <div id="home" class="tool-content active">
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <h3>📱 Media Sender Tool</h3>
+                        <ul>
+                            <li>• Image capture and processing</li>
+                            <li>• Multi-platform messaging</li>
+                            <li>• Email, WhatsApp, SMS integration</li>
+                            <li>• Social media posting</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h3>🐧 Linux Commander</h3>
+                        <ul>
+                            <li>• Remote command execution</li>
+                            <li>• SSH connectivity</li>
+                            <li>• Real-time output display</li>
+                            <li>• Command history tracking</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h3>🐳 Docker Manager</h3>
+                        <ul>
+                            <li>• Container management</li>
+                            <li>• Image operations</li>
+                            <li>• Dockerfile generation</li>
+                            <li>• Multi-container orchestration</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h3>🤖 AI Prompt Engineer</h3>
+                        <ul>
+                            <li>• Automated command execution</li>
+                            <li>• Intelligent prompt processing</li>
+                            <li>• AI-powered recommendations</li>
+                            <li>• Natural language to commands</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h3>🔧 Ansible Automation</h3>
+                        <ul>
+                            <li>• Package installation</li>
+                            <li>• Host configuration</li>
+                            <li>• Playbook execution</li>
+                            <li>• Infrastructure automation</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h3>🏗️ Terraform IaC</h3>
+                        <ul>
+                            <li>• AI-generated infrastructure code</li>
+                            <li>• Multi-cloud support</li>
+                            <li>• State management</li>
+                            <li>• Resource planning</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h3>☸️ Kubernetes</h3>
+                        <ul>
+                            <li>• Cluster management</li>
+                            <li>• Pod and service operations</li>
+                            <li>• Deployment controls</li>
+                            <li>• Resource monitoring</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h3>👁️ Computer Vision</h3>
+                        <ul>
+                            <li>• Hand gesture detection</li>
+                            <li>• AWS EC2 management</li>
+                            <li>• Webcam integration</li>
+                            <li>• AI-powered automation</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Media Sender Tool -->
+            <div id="media-sender" class="tool-content">
+                <div class="card">
+                    <h2>📲 Media Sender Tool</h2>
+                    
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>📷 Capture Image</label>
+                            <input type="file" id="camera-input" accept="image/*" onchange="previewImage(this)">
+                        </div>
+                    </div>
+                    
+                    <div id="image-preview-container"></div>
+                    
+                    <div class="input-group">
+                        <label>📝 Message</label>
+                        <textarea id="message-text" rows="4" placeholder="Enter your message here..."></textarea>
+                    </div>
+                    
+                    <h3>🚀 Send To:</h3>
+                    <div class="tabs">
+                        <button class="tab-button active" onclick="showTab('email-tab', this)">📧 Email</button>
+                        <button class="tab-button" onclick="showTab('whatsapp-tab', this)">📱 WhatsApp</button>
+                        <button class="tab-button" onclick="showTab('sms-tab', this)">💬 SMS</button>
+                        <button class="tab-button" onclick="showTab('social-tab', this)">🌐 Social Media</button>
+                    </div>
+                    
+                    <div id="email-tab" class="tab-content active">
+                        <div class="input-group">
+                            <label>Email Address</label>
+                            <input type="email" id="email-address" placeholder="recipient@example.com">
+                        </div>
+                        <button class="btn btn-primary" onclick="sendEmail()">📧 Send Email</button>
+                    </div>
+                    
+                    <div id="whatsapp-tab" class="tab-content">
+                        <div class="input-group">
+                            <label>WhatsApp Number</label>
+                            <input type="tel" id="whatsapp-number" placeholder="+1234567890">
+                        </div>
+                        <button class="btn btn-success" onclick="sendWhatsApp()">📱 Send WhatsApp</button>
+                    </div>
+                    
+                    <div id="sms-tab" class="tab-content">
+                        <div class="input-group">
+                            <label>Phone Number</label>
+                            <input type="tel" id="sms-number" placeholder="+1234567890">
+                        </div>
+                        <button class="btn btn-primary" onclick="sendSMS()">💬 Send SMS</button>
+                    </div>
+                    
+                    <div id="social-tab" class="tab-content">
+                        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                            <button class="btn btn-primary" onclick="postToLinkedIn()">🔗 LinkedIn</button>
+                            <button class="btn btn-primary" onclick="postToTwitter()">🐦 Twitter</button>
+                        </div>
+                    </div>
+                    
+                    <div id="media-output"></div>
+                </div>
+            </div>
+
+            <!-- Linux Commander -->
+            <div id="linux-commander" class="tool-content">
+                <div class="card">
+                    <h2>🐧 Linux Command Executor</h2>
+                    
+                    <div class="input-group">
+                        <label>⌨️ Enter Command</label>
+                        <input type="text" id="linux-command" placeholder="ls -la" onkeypress="handleCommandKeypress(event)">
+                    </div>
+                    
+                    <div style="display: flex; gap: 1rem; margin: 1rem 0;">
+                        <button class="btn btn-primary" onclick="executeCommand()">🚀 Execute Command</button>
+                        <button class="btn btn-success" onclick="showCommandHistory()">📜 Show History</button>
+                    </div>
+                    
+                    <div id="command-output"></div>
+                    <div id="command-history"></div>
+                </div>
+            </div>
+
+            <!-- Docker Manager -->
+            <div id="docker-manager" class="tool-content">
+                <div class="card">
+                    <h2>🐳 Docker Operations Manager</h2>
+                    
+                    <div class="tabs">
+                        <button class="tab-button active" onclick="showTab('docker-images-tab', this)">📦 Image Management</button>
+                        <button class="tab-button" onclick="showTab('docker-containers-tab', this)">🏗️ Container Operations</button>
+                        <button class="tab-button" onclick="showTab('dockerfile-tab', this)">📝 Dockerfile Generator</button>
+                    </div>
+                    
+                    <div id="docker-images-tab" class="tab-content active">
+                        <h3>📦 Docker Image Management</h3>
+                        <div class="form-row">
+                            <div class="input-group">
+                                <label>🏷️ Image Name</label>
+                                <input type="text" id="image-name" placeholder="python:3.9">
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 1rem; margin: 1rem 0; flex-wrap: wrap;">
+                            <button class="btn btn-primary" onclick="pullImage()">⬇️ Pull Image</button>
+                            <button class="btn btn-success" onclick="runImage()">▶️ Run Image</button>
+                            <button class="btn btn-primary" onclick="listImages()">📋 List Images</button>
+                        </div>
+                    </div>
+                    
+                    <div id="docker-containers-tab" class="tab-content">
+                        <h3>🏗️ Container Operations</h3>
+                        <div class="input-group">
+                            <label>📦 Container Name</label>
+                            <input type="text" id="container-name" placeholder="my-container">
+                        </div>
+                        <div style="display: flex; gap: 1rem; margin: 1rem 0; flex-wrap: wrap;">
+                            <button class="btn btn-success" onclick="startContainer()">▶️ Start</button>
+                            <button class="btn btn-danger" onclick="stopContainer()">⏹️ Stop</button>
+                            <button class="btn btn-primary" onclick="listContainers()">📊 List All</button>
+                        </div>
+                    </div>
+                    
+                    <div id="dockerfile-tab" class="tab-content">
+                        <h3>📝 Dockerfile Generator</h3>
+                        <div class="form-row">
+                            <div class="input-group">
+                                <label>🏗️ Base Image</label>
+                                <select id="base-image">
+                                    <option value="python:3.9">python:3.9</option>
+                                    <option value="node:16">node:16</option>
+                                    <option value="nginx:alpine">nginx:alpine</option>
+                                    <option value="ubuntu:20.04">ubuntu:20.04</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>🔌 Expose Port</label>
+                                <input type="number" id="expose-port" value="8000">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="input-group">
+                                <label>📁 Working Directory</label>
+                                <input type="text" id="workdir" value="/app">
+                            </div>
+                            <div class="input-group">
+                                <label>🚀 Run Command</label>
+                                <input type="text" id="run-command" value="python app.py">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="generateDockerfile()">🔨 Generate Dockerfile</button>
+                        <div id="dockerfile-output"></div>
+                    </div>
+                    
+                    <div id="docker-output"></div>
+                </div>
+            </div>
+
+            <!-- AI Prompt Engineer -->
+            <div id="ai-prompt" class="tool-content">
+                <div class="card">
+                    <h2>🤖 AI-Powered Prompt Engineer</h2>
+                    
+                    <div class="input-group">
+                        <label>💬 Enter your prompt</label>
+                        <textarea id="ai-prompt-text" rows="6" placeholder="Pull the docker image of python&#10;Make a dockerfile for a Flask application&#10;Show me Linux commands for file permissions"></textarea>
+                    </div>
+                    
+                    <div style="display: flex; gap: 1rem; margin: 1rem 0; flex-wrap: wrap;">
+                        <button class="btn btn-primary" onclick="executeAIPrompt()">🚀 Execute AI Prompt</button>
+                        <button class="btn btn-success" onclick="showAIHistory()">📚 Show AI History</button>
+                    </div>
+                    
+                    <div class="tabs">
+                        <button class="tab-button active" onclick="showTab('ai-quick-tab', this)">⚡ Quick Actions</button>
+                        <button class="tab-button" onclick="showTab('ai-analysis-tab', this)">🧠 AI Analysis</button>
+                    </div>
+                    
+                    <div id="ai-quick-tab" class="tab-content active">
+                        <h3>⚡ Quick Actions</h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                            <button class="btn btn-primary" onclick="quickAction('python-docker')">🐍 Python Docker</button>
+                            <button class="btn btn-primary" onclick="quickAction('nodejs-setup')">🌐 Node.js Setup</button>
+                            <button class="btn btn-primary" onclick="quickAction('linux-commands')">🐧 Linux Commands</button>
+                            <button class="btn btn-primary" onclick="quickAction('system-info')">📊 System Info</button>
+                        </div>
+                    </div>
+                    
+                    <div id="ai-analysis-tab" class="tab-content">
+                        <div id="ai-analysis-output"></div>
+                    </div>
+                    
+                    <div id="ai-output"></div>
+                </div>
+            </div>
+
+            <!-- Ansible -->
+            <div id="ansible" class="tool-content">
+                <div class="card">
+                    <h2>🔧 Ansible Automation Tool</h2>
+                    
+                    <div class="tabs">
+                        <button class="tab-button active" onclick="showTab('ansible-packages-tab', this)">📦 Install Packages</button>
+                        <button class="tab-button" onclick="showTab('ansible-config-tab', this)">🖥️ Configure Hosts</button>
+                        <button class="tab-button" onclick="showTab('ansible-output-tab', this)">📋 Command Output</button>
+                    </div>
+                    
+                    <div id="ansible-packages-tab" class="tab-content active">
+                        <h3>📦 Install Packages with Ansible</h3>
+                        <div class="form-row">
+                            <div class="input-group">
+                                <label>Package Name</label>
+                                <input type="text" id="package-name" placeholder="nginx, docker, python3">
+                            </div>
+                            <div class="input-group">
+                                <label>Package State</label>
+                                <select id="package-state">
+                                    <option value="present">present</option>
+                                    <option value="latest">latest</option>
+                                    <option value="absent">absent</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label>Target Hosts</label>
+                            <input type="text" id="target-hosts" placeholder="all, webservers, or specific IP">
+                        </div>
+                        <button class="btn btn-primary" onclick="installPackage()">🚀 Install Package</button>
+                    </div>
+                    
+                    <div id="ansible-config-tab" class="tab-content">
+                        <h3>🖥️ Configure Hosts with Ansible</h3>
+                        <div class="form-row">
+                            <div class="input-group">
+                                <label>Configuration Type</label>
+                                <select id="config-type">
+                                    <option value="web-server">Web Server</option>
+                                    <option value="database-server">Database Server</option>
+                                    <option value="file-server">File Server</option>
+                                    <option value="load-balancer">Load Balancer</option>
+                                    <option value="custom">Custom Configuration</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>Target Hosts</label>
+                                <input type="text" id="config-target-hosts" placeholder="all, webservers, or specific IP">
+                            </div>
+                        </div>
+                        <div class="input-group" id="custom-config-group" style="display: none;">
+                            <label>Custom Configuration (YAML)</label>
+                            <textarea id="custom-config" rows="8" placeholder="---&#10;- name: Custom Configuration&#10;  hosts: all&#10;  become: yes&#10;  tasks:&#10;    - name: Your task&#10;      module:&#10;        param: value"></textarea>
+                        </div>
+                        <button class="btn btn-primary" onclick="applyConfiguration()">🔧 Apply Configuration</button>
+                    </div>
+                    
+                    <div id="ansible-output-tab" class="tab-content">
+                        <h3>📋 Ansible Command History</h3>
+                        <div id="ansible-history"></div>
+                    </div>
+                    
+                    <div id="ansible-output"></div>
+                </div>
+            </div>
+
+            <!-- Terraform -->
+            <div id="terraform" class="tool-content">
+                <div class="card">
+                    <h2>🏗️ Terraform Infrastructure as Code</h2>
+                    
+                    <div class="tabs">
+                        <button class="tab-button active" onclick="showTab('terraform-ai-tab', this)">🤖 AI Code Generator</button>
+                        <button class="tab-button" onclick="showTab('terraform-editor-tab', this)">📝 Code Editor</button>
+                        <button class="tab-button" onclick="showTab('terraform-execute-tab', this)">🚀 Execute</button>
+                        <button class="tab-button" onclick="showTab('terraform-output-tab', this)">📊 Output</button>
+                    </div>
+                    
+                    <div id="terraform-ai-tab" class="tab-content active">
+                        <h3>🤖 Generate Terraform Code with AI</h3>
+                        <div class="input-group">
+                            <label>Describe the infrastructure you want to create</label>
+                            <textarea id="infra-description" rows="4" placeholder="Example: Create an AWS EC2 instance with a security group that allows SSH access"></textarea>
+                        </div>
+                        <div class="input-group">
+                            <label>Cloud Provider</label>
+                            <select id="cloud-provider">
+                                <option value="aws">AWS</option>
+                                <option value="azure">Azure</option>
+                                <option value="gcp">Google Cloud</option>
+                                <option value="digitalocean">DigitalOcean</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" onclick="generateTerraformCode()">🧠 Generate Terraform Code</button>
+                    </div>
+                    
+                    <div id="terraform-editor-tab" class="tab-content">
+                        <h3>📝 Edit Terraform Code</h3>
+                        <div class="input-group">
+                            <label>Terraform Configuration</label>
+                            <textarea id="terraform-code" rows="15" placeholder="Your Terraform code will appear here..."></textarea>
+                        </div>
+                        <button class="btn btn-success" onclick="saveTerraformCode()">💾 Save Code</button>
+                    </div>
+                    
+                    <div id="terraform-execute-tab" class="tab-content">
+                        <h3>🚀 Execute Terraform Commands</h3>
+                        <div class="form-row">
+                            <div class="input-group">
+                                <label>Terraform Command</label>
+                                <select id="terraform-command">
+                                    <option value="init">terraform init</option>
+                                    <option value="plan">terraform plan</option>
+                                    <option value="apply">terraform apply</option>
+                                    <option value="destroy">terraform destroy</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>
+                                    <input type="checkbox" id="auto-approve"> Auto approve (use with caution)
+                                </label>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="executeTerraformCommand()">▶️ Run Command</button>
+                    </div>
+                    
+                    <div id="terraform-output-tab" class="tab-content">
+                        <h3>📊 Terraform Output</h3>
+                        <div id="terraform-result"></div>
+                    </div>
+                    
+                    <div id="terraform-output"></div>
+                </div>
+            </div>
+
+            <!-- Kubernetes -->
+            <div id="kubernetes" class="tool-content">
+                <div class="card">
+                    <h2>☸️ Kubernetes Cluster Management</h2>
+                    
+                    <div class="tabs">
+                        <button class="tab-button active" onclick="showTab('k8s-cluster-tab', this)">🔍 Cluster Info</button>
+                        <button class="tab-button" onclick="showTab('k8s-pods-tab', this)">📦 Pods</button>
+                        <button class="tab-button" onclick="showTab('k8s-deployments-tab', this)">🔄 Deployments</button>
+                        <button class="tab-button" onclick="showTab('k8s-services-tab', this)">🌐 Services</button>
+                        <button class="tab-button" onclick="showTab('k8s-output-tab', this)">📋 Command Output</button>
+                    </div>
+                    
+                    <div id="k8s-cluster-tab" class="tab-content active">
+                        <h3>🔍 Kubernetes Cluster Information</h3>
+                        <div style="display: flex; gap: 1rem; margin: 1rem 0; flex-wrap: wrap;">
+                            <button class="btn btn-primary" onclick="getClusterInfo()">📊 Get Cluster Info</button>
+                            <button class="btn btn-primary" onclick="getNodes()">👥 Get Nodes</button>
+                            <button class="btn btn-primary" onclick="getNamespaces()">🔄 Get Namespaces</button>
+                        </div>
+                    </div>
+                    
+                    <div id="k8s-pods-tab" class="tab-content">
+                        <h3>📦 Manage Kubernetes Pods</h3>
+                        <div class="input-group">
+                            <label>Namespace (leave empty for all)</label>
+                            <input type="text" id="pod-namespace" placeholder="default">
+                        </div>
+                        <div style="display: flex; gap: 1rem; margin: 1rem 0; flex-wrap: wrap;">
+                            <button class="btn btn-primary" onclick="listPods()">📋 List Pods</button>
+                            <button class="btn btn-success" onclick="describePod()">🔍 Describe Pod</button>
+                            <button class="btn btn-primary" onclick="getPodLogs()">📜 Get Logs</button>
+                        </div>
+                        <div class="input-group">
+                            <label>Pod Name (for detailed operations)</label>
+                            <input type="text" id="pod-name" placeholder="pod-name">
+                        </div>
+                    </div>
+                    
+                    <div id="k8s-deployments-tab" class="tab-content">
+                        <h3>🔄 Manage Kubernetes Deployments</h3>
+                        <div class="input-group">
+                            <label>Namespace (leave empty for all)</label>
+                            <input type="text" id="deploy-namespace" placeholder="default">
+                        </div>
+                        <div style="display: flex; gap: 1rem; margin: 1rem 0; flex-wrap: wrap;">
+                            <button class="btn btn-primary" onclick="listDeployments()">📋 List Deployments</button>
+                            <button class="btn btn-success" onclick="describeDeployment()">🔍 Describe Deployment</button>
+                        </div>
+                        <div class="form-row">
+                            <div class="input-group">
+                                <label>Deployment Name</label>
+                                <input type="text" id="deployment-name" placeholder="deployment-name">
+                            </div>
+                            <div class="input-group">
+                                <label>Replicas</label>
+                                <input type="number" id="replicas" value="1" min="0" max="100">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="scaleDeployment()">⚖️ Scale Deployment</button>
+                    </div>
+                    
+                    <div id="k8s-services-tab" class="tab-content">
+                        <h3>🌐 Manage Kubernetes Services</h3>
+                        <div class="input-group">
+                            <label>Namespace (leave empty for all)</label>
+                            <input type="text" id="svc-namespace" placeholder="default">
+                        </div>
+                        <div style="display: flex; gap: 1rem; margin: 1rem 0; flex-wrap: wrap;">
+                            <button class="btn btn-primary" onclick="listServices()">📋 List Services</button>
+                            <button class="btn btn-success" onclick="describeService()">🔍 Describe Service</button>
+                        </div>
+                        <div class="input-group">
+                            <label>Service Name</label>
+                            <input type="text" id="service-name" placeholder="service-name">
+                        </div>
+                    </div>
+                    
+                    <div id="k8s-output-tab" class="tab-content">
+                        <h3>📋 Kubernetes Command History</h3>
+                        <div class="input-group">
+                            <label>🔧 Run Custom kubectl Command</label>
+                            <input type="text" id="custom-kubectl" placeholder="get pods -o wide">
+                        </div>
+                        <button class="btn btn-primary" onclick="runCustomKubectl()">▶️ Run Command</button>
+                        <div id="k8s-history"></div>
+                    </div>
+                    
+                    <div id="k8s-output"></div>
+                </div>
+            </div>
+
+            <!-- Computer Vision -->
+            <div id="computer-vision" class="tool-content">
+                <div class="card">
+                    <h2>👁️ Computer Vision - Hand Gesture Detection</h2>
+                    
+                    <div class="tabs">
+                        <button class="tab-button active" onclick="showTab('cv-detection-tab', this)">📷 Hand Detection</button>
+                        <button class="tab-button" onclick="showTab('cv-instances-tab', this)">☁️ AWS Instances</button>
+                        <button class="tab-button" onclick="showTab('cv-log-tab', this)">📋 Output Log</button>
+                    </div>
+                    
+                    <div id="cv-detection-tab" class="tab-content active">
+                        <h3>📷 Hand Gesture Detection</h3>
+                        <p>This tool uses your webcam to detect hand gestures and launch AWS EC2 instances based on the number of fingers detected.</p>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 2rem 0;">
+                            <div>
+                                <h4>**Gesture Guide:**</h4>
+                                <ul style="list-style: none; padding: 0;">
+                                    <li>• All 5 fingers up: Launch 5 EC2 instances</li>
+                                    <li>• Index and middle fingers up: Launch 2 EC2 instances</li>
+                                    <li>• Index, middle, and ring fingers up: Launch 3 EC2 instances</li>
+                                    <li>• All fingers except thumb up: Launch 4 EC2 instances</li>
+                                    <li>• Only index finger up: Launch 1 EC2 instance</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <div class="input-group">
+                                    <label>AWS Region</label>
+                                    <select id="aws-region">
+                                        <option value="us-east-1">us-east-1</option>
+                                        <option value="us-east-2">us-east-2</option>
+                                        <option value="us-west-1">us-west-1</option>
+                                        <option value="us-west-2">us-west-2</option>
+                                        <option value="ap-south-1">ap-south-1</option>
+                                        <option value="ap-northeast-1">ap-northeast-1</option>
+                                        <option value="eu-west-1">eu-west-1</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label>AWS AMI ID</label>
+                                    <input type="text" id="aws-ami" value="ami-0c55b159cbfafe1f0">
+                                </div>
+                                <div class="input-group">
+                                    <label>Instance Type</label>
+                                    <select id="aws-instance-type">
+                                        <option value="t2.micro">t2.micro</option>
+                                        <option value="t2.small">t2.small</option>
+                                        <option value="t2.medium">t2.medium</option>
+                                        <option value="t3.micro">t3.micro</option>
+                                        <option value="t3.small">t3.small</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-primary" onclick="startWebcamDetection()">🎥 Start Webcam and Detect Gestures</button>
+                        <div id="webcam-container"></div>
+                        <div id="detection-status"></div>
+                    </div>
+                    
+                    <div id="cv-instances-tab" class="tab-content">
+                        <h3>☁️ AWS EC2 Instances</h3>
+                        <div id="instances-list"></div>
+                        <button class="btn btn-danger" onclick="terminateAllInstances()">❌ Terminate All Instances</button>
+                    </div>
+                    
+                    <div id="cv-log-tab" class="tab-content">
+                        <h3>📋 Output Log</h3>
+                        <div id="cv-log"></div>
+                    </div>
+                    
+                    <div id="cv-output"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button class="fab" onclick="scrollToTop()" title="Scroll to top">↑</button>
+
+    <script>
+        // Global variables
+        let sshConnected = false;
+        let commandHistory = [];
+        let aiHistory = [];
+        let awsInstances = [];
+        let terraformCode = '';
+
+        // Tool navigation (fix: pass event, use data-tool)
+        function showTool(event, toolId) {
+            // Hide all tool contents
+            document.querySelectorAll('.tool-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active class from all menu items
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Show selected tool
+            document.getElementById(toolId).classList.add('active');
+            
+            // Add active class to clicked menu item
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
+        }
+
+        // Tab navigation (fix: null check for .card)
+        function showTab(tabId, button) {
+            // Get the parent container
+            const container = button.closest('.card');
+            if (!container) return;
+
+            // Hide all tab contents in this container
+            container.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // Remove active class from all tab buttons in this container
+            container.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabId).classList.add('active');
+
+            // Add active class to clicked button
+            button.classList.add('active');
+
+            // Special handling for config type change
+            if (tabId === 'ansible-config-tab') {
+                handleConfigTypeChange();
+            }
+        }
+
+        // SSH Connection
+        function testSSHConnection() {
+            const host = document.getElementById('ssh-host').value;
+            const username = document.getElementById('ssh-username').value;
+            const port = document.getElementById('ssh-port').value;
+            const password = document.getElementById('ssh-password').value;
+            
+            const statusDiv = document.getElementById('ssh-status');
+            
+            if (!host || !username || !password) {
+                statusDiv.innerHTML = '<div class="status error">❌ Please fill in all connection details</div>';
+                return;
+            }
+            
+            statusDiv.innerHTML = '<div class="status info">🔄 Testing connection...</div>';
+            
+            // Simulate SSH connection test (in real implementation, this would make an API call)
+            setTimeout(() => {
+                sshConnected = Math.random() > 0.3; // Simulate 70% success rate
+                if (sshConnected) {
+                    statusDiv.innerHTML = '<div class="status success">✅ SSH Connection Successful!</div>';
+                } else {
+                    statusDiv.innerHTML = '<div class="status error">❌ Connection Failed: Unable to connect to host</div>';
+                }
+            }, 2000);
+        }
+
+        // Media Sender Functions
+        function previewImage(input) {
+            const container = document.getElementById('image-preview-container');
+            
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    container.innerHTML = `<img src="${e.target.result}" alt="Preview" class="image-preview">`;
+                };
+                
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function sendEmail() {
+            const email = document.getElementById('email-address').value;
+            const message = document.getElementById('message-text').value;
+            const output = document.getElementById('media-output');
+            
+            if (!email || !message) {
+                output.innerHTML = '<div class="status error">❌ Please enter email and message</div>';
+                return;
+            }
+            
+            output.innerHTML = '<div class="status info">📧 Sending email...</div>';
+            
+            // Simulate email sending
+            setTimeout(() => {
+                output.innerHTML = '<div class="status success">✅ Email sent successfully!</div>';
+            }, 2000);
+        }
+
+        function sendWhatsApp() {
+            const number = document.getElementById('whatsapp-number').value;
+            const message = document.getElementById('message-text').value;
+            const output = document.getElementById('media-output');
+            
+            if (!number || !message) {
+                output.innerHTML = '<div class="status error">❌ Please enter phone number and message</div>';
+                return;
+            }
+            
+            output.innerHTML = '<div class="status info">📱 Sending WhatsApp message...</div>';
+            
+            // Simulate WhatsApp sending
+            setTimeout(() => {
+                output.innerHTML = '<div class="status success">✅ WhatsApp message sent successfully!</div>';
+            }, 2000);
+        }
+
+        function sendSMS() {
+            const number = document.getElementById('sms-number').value;
+            const message = document.getElementById('message-text').value;
+            const output = document.getElementById('media-output');
+            
+            if (!number || !message) {
+                output.innerHTML = '<div class="status error">❌ Please enter phone number and message</div>';
+                return;
+            }
+            
+            output.innerHTML = '<div class="status info">💬 Sending SMS...</div>';
+            
+            // Simulate SMS sending
+            setTimeout(() => {
+                output.innerHTML = '<div class="status success">✅ SMS sent successfully!</div>';
+            }, 2000);
+        }
+
+        function postToLinkedIn() {
+            const message = document.getElementById('message-text').value;
+            const output = document.getElementById('media-output');
+            
+            if (!message) {
+                output.innerHTML = '<div class="status error">❌ Please enter a message</div>';
+                return;
+            }
+            
+            output.innerHTML = '<div class="status info">🔗 Posting to LinkedIn...</div>';
+            
+            // Simulate LinkedIn posting
+            setTimeout(() => {
+                output.innerHTML = '<div class="status success">✅ Posted to LinkedIn successfully!</div>';
+            }, 2000);
+        }
+
+        function postToTwitter() {
+            const message = document.getElementById('message-text').value;
+            const output = document.getElementById('media-output');
+            
+            if (!message) {
+                output.innerHTML = '<div class="status error">❌ Please enter a message</div>';
+                return;
+            }
+            
+            output.innerHTML = '<div class="status info">🐦 Posting to Twitter...</div>';
+            
+            // Simulate Twitter posting
+            setTimeout(() => {
+                output.innerHTML = '<div class="status success">✅ Posted to Twitter successfully!</div>';
+            }, 2000);
+        }
+
+        // Linux Commander Functions
+        function handleCommandKeypress(event) {
+            if (event.key === 'Enter') {
+                executeCommand();
+            }
+        }
+
+        function executeCommand() {
+            const command = document.getElementById('linux-command').value;
+            const output = document.getElementById('command-output');
+            
+            if (!command) {
+                output.innerHTML = '<div class="status error">❌ Please enter a command</div>';
+                return;
+            }
+            
+            output.innerHTML = '<div class="status info">🚀 Executing command...</div>';
+            
+            fetch('http://localhost:5000/ssh/command', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ command })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    output.innerHTML = `
+                        <div class="status success">✅ Command executed successfully</div>
+                        <div class="command-output">${data.output}</div>
+                    `;
+                } else {
+                    output.innerHTML = `<div class="status error">❌ ${data.output}</div>`;
+                }
+            })
+            .catch(err => {
+                output.innerHTML = `<div class="status error">❌ ${err}</div>`;
+            });
+        }
+
+        function generateMockCommandOutput(command) {
+            const outputs = {
+                'ls': 'Desktop/  Documents/  Downloads/  Pictures/  Videos/  app.py  config.txt',
+                'ls -la': 'total 42\ndrwxr-xr-x  8 user user 4096 Dec 14 10:30 .\ndrwxr-xr-x  3 root root 4096 Dec 10 09:15 ..\n-rw-r--r--  1 user user  220 Dec 10 09:15 .bash_logout',
+                'pwd': '/home/user',
+                'whoami': 'user',
+                'date': new Date().toString(),
+                'uptime': ' 10:30:15 up  2:45,  1 user,  load average: 0.08, 0.02, 0.01'
+            };
+            
+            return outputs[command] || `Mock output for command: ${command}\nCommand executed successfully.`;
+        }
+
+        function showCommandHistory() {
+            const historyDiv = document.getElementById('command-history');
+            
+            if (commandHistory.length === 0) {
+                historyDiv.innerHTML = '<div class="status info">No commands executed yet</div>';
+                return;
+            }
+            
+            let historyHTML = '<h3>📜 Recent Commands:</h3>';
+            commandHistory.slice(-5).reverse().forEach((cmd, index) => {
+                historyHTML += `
+                    <div class="command-output">
+                        <strong>#${commandHistory.length - index}: ${cmd.command}</strong><br>
+                        <small>${cmd.timestamp}</small><br>
+                        <pre>${cmd.output}</pre>
+                    </div>
+                `;
+            });
+            
+            historyDiv.innerHTML = historyHTML;
+        }
+
+        // Docker Manager Functions
+        function pullImage() {
+            const imageName = document.getElementById('image-name').value;
+            const output = document.getElementById('docker-output');
+            
+            if (!imageName) {
+                output.innerHTML = '<div class="status error">❌ Please enter an image name</div>';
+                return;
+            }
+            
+            if (!sshConnected) {
+                output.innerHTML = '<div class="status error">❌ Please connect to SSH first</div>';
+                return;
+            }
+            
+            output.innerHTML = '<div class="status info">⬇️ Pulling Docker image...</div>';
+            
+            setTimeout(() => {
+                output.innerHTML = `
+                    <div class="status success">✅ Successfully pulled image: ${imageName}</div>
+                    <div class="command-output">
+Pulling repository ${imageName}
+latest: Pulling from library/${imageName}
+Digest: sha256:abc123def456...
+Status: Downloaded newer image for ${imageName}:latest
+                    </div>
+                `;
+            }, 3000);
+        }
+
+        function runImage() {
+            const imageName = document.getElementById('image-name').value;
+            const output = document.getElementById('docker-output');
+            
+            if (!imageName) {
+                output.innerHTML = '<div class="status error">❌ Please enter an image name</div>';
+                return;
+            }
+            
+            output.innerHTML = '<div class="status info">▶️ Running Docker image...</div>';
+            
+            setTimeout(() => {
+                const containerId = 'abc123def456';
+                output.innerHTML = `
+                    <div class="status success">✅ Successfully started container</div>
+                    <div class="command-output">Container ID: ${containerId}</div>
+                `;
+            }, 2000);
+        }
+
+        function listImages() {
+            const output = document.getElementById('docker-output');
+            
+            output.innerHTML = '<div class="status info">📋 Listing Docker images...</div>';
+            
+            setTimeout(() => {
+                output.innerHTML = `
+                    <div class="status success">✅ Docker images listed</div>
+                    <div class="command-output">
+REPOSITORY          TAG                 IMAGE ID            CREATED             SIZE
+python              3.9                 a4cc999cf2aa        2 weeks ago         884MB
+nginx               alpine              7d0cdcc60a96        3 weeks ago         21.8MB
+ubuntu              20.04               fb52e22af1b0        4 weeks ago         72.8MB
+                    </div>
+                `;
+            }, 1500);
+        }
+
+        function startContainer() {
+            const containerName = document.getElementById('container-name').value;
+            const output = document.getElementById('docker-output');
+            
+            if (!containerName) {
+                output.innerHTML = '<div class="status error">❌ Please enter a container name</div>';
+                return;
+            }
+            
+            output.innerHTML = '<div class="status info">▶️ Starting container...</div>';
+            
+            setTimeout(() => {
+                output.innerHTML = `
+                    <div class="status success">✅ Container ${containerName} started successfully</div>
+                    <div class="command-output">${containerName}</div>
+                `;
+            }, 2000);
+        }
+
+        function stopContainer() {
+            const containerName = document.getElementById('container-name').value;
+            const output = document.getElementById('docker-output');
+            
+            if (!containerName) {
+                output.innerHTML = '<div class="status error">❌ Please enter a container name</div>';
+                return;
+            }
+            
+            output.innerHTML = '<div class="status info">⏹️ Stopping container...</div>';
+            
+            setTimeout(() => {
+                output.innerHTML = `
+                    <div class="status success">✅ Container ${containerName} stopped successfully</div>
+                    <div class="command-output">${containerName}</div>
+                `;
+            }, 2000);
+        }
+
+        function listContainers() {
+            const output = document.getElementById('docker-output');
+            
+            output.innerHTML = '<div class="status info">📊 Listing containers...</div>';
+            
+            setTimeout(() => {
+                output.innerHTML = `
+                    <div class="status success">✅ Containers listed</div>
+                    <div class="command-output">
+CONTAINER ID        IMAGE               COMMAND             CREATED             STATUS              PORTS               NAMES
+abc123def456        python:3.9          "python app.py"     2 hours ago         Up 2 hours          0.0.0.0:8000->8000   web-server
+def456ghi789        nginx:alpine        "nginx -g daemon"   1 day ago           Exited (0)                              nginx-proxy
+                    </div>
+                `;
+            }, 1500);
+        }
+
+        function generateDockerfile() {
+            const baseImage = document.getElementById('base-image').value;
+            const port = document.getElementById('expose-port').value;
+            const workdir = document.getElementById('workdir').value;
+            const runCommand = document.getElementById('run-command').value;
+            const output = document.getElementById('dockerfile-output');
+            
+            const dockerfileContent = `FROM ${baseImage}
+
+WORKDIR ${workdir}
+
+COPY . .
+
+RUN apt-get update && apt-get install -y \\
+    curl \\
+    && rm -rf /var/lib/apt/lists/*
+
+EXPOSE ${port}
+
+CMD ["${runCommand.split(' ')[0]}", "${runCommand.split(' ').slice(1).join('", "')}"]`;
+
+            output.innerHTML = `
+                <div class="status success">✅ Dockerfile generated successfully</div>
+                <div class="command-output">${dockerfileContent}</div>
+                <button class="btn btn-success" onclick="downloadDockerfile('${dockerfileContent.replace(/\n/g, '\\n')}')">📥 Download Dockerfile</button>
+            `;
+        }
+
+        function downloadDockerfile(content) {
+            const element = document.createElement('a');
+            const file = new Blob([content.replace(/\\n/g, '\n')], {type: 'text/plain'});
+            element.href = URL.createObjectURL(file);
+            element.download = 'Dockerfile';
+            document.body.appendChild(element);
+            element.click();
+            document.body.removeChild(element);
+        }
+
+        // AI Prompt Engineer Functions
+        function executeAIPrompt() {
+            const prompt = document.getElementById('ai-prompt-text').value;
+            const output = document.getElementById('ai-output');
+            
+            if (!prompt) {
+                output.innerHTML = '<div class="status error">❌ Please enter a prompt</div>';
+                return;
+            }
+            
+            output.innerHTML = '<div class="status info">🧠 AI is processing your request...</div>';
+            
+            setTimeout(() => {
+                const analysis = analyzePrompt(prompt);
+                const timestamp = new Date().toLocaleString();
+                
+                aiHistory.push({
+                    prompt: prompt,
+                    analysis: analysis,
+                    timestamp: timestamp
+                });
+                
+                output.innerHTML = `
+                    <div class="status success">✅ AI analysis complete</div>
+                    <div class="card">
+                        <h4>🤖 AI Analysis</h4>
+                        <p><strong>Action:</strong> ${analysis.action_type}</p>
+                        <p><strong>Explanation:</strong> ${analysis.explanation}</p>
+                        <p><strong>Command:</strong> <code>${analysis.command}</code></p>
+                        ${analysis.action_type === 'dockerfile_create' ? `
+                            <h4>📝 Generated Dockerfile</h4>
+                            <div class="command-output">${analysis.dockerfile}</div>
+                        ` : ''}
+                    </div>
+                `;
+            }, 2000);
+        }
+
+        function analyzePrompt(prompt) {
+            const lowerPrompt = prompt.toLowerCase();
+            
+            if (lowerPrompt.includes('pull') && lowerPrompt.includes('docker')) {
+                return {
+                    action_type: 'docker_pull',
+                    command: 'docker pull python:3.9',
+                    explanation: 'Pulling Docker image as requested',
+                    dockerfile: ''
+                };
+            } else if (lowerPrompt.includes('dockerfile')) {
+                return {
+                    action_type: 'dockerfile_create',
+                    command: '',
+                    explanation: 'Creating Dockerfile based on requirements',
+                    dockerfile: 'FROM python:3.9\nWORKDIR /app\nCOPY . .\nRUN pip install flask\nEXPOSE 5000\nCMD ["python", "app.py"]'
+                };
+            } else if (lowerPrompt.includes('linux') || lowerPrompt.includes('command')) {
+                return {
+                    action_type: 'linux_command',
+                    command: 'ls -la',
+                    explanation: 'Executing Linux command based on request',
+                    dockerfile: ''
+                };
+            } else {
+                return {
+                    action_type: 'general_help',
+                    command: '',
+                    explanation: 'Providing general assistance and guidance',
+                    dockerfile: ''
+                };
+            }
+        }
+
+        function quickAction(action) {
+            const prompts = {
+                'python-docker': 'Pull the docker image of python:3.9-slim',
+                'nodejs-setup': 'Create a dockerfile for a Node.js Express application',
+                'linux-commands': 'Show me essential Linux commands for system administration',
+                'system-info': 'Display system information and resource usage'
+            };
+            
+            document.getElementById('ai-prompt-text').value = prompts[action];
+        }
+
+        function showAIHistory() {
+            const output = document.getElementById('ai-output');
+            
+            if (aiHistory.length === 0) {
+                output.innerHTML = '<div class="status info">No AI interactions yet</div>';
+                return;
+            }
+            
+            let historyHTML = '<h3>📚 Recent AI Interactions:</h3>';
+            aiHistory.slice(-3).reverse().forEach((interaction, index) => {
+                historyHTML += `
+                    <div class="card">
+                        <strong>#${aiHistory.length - index}:</strong> ${interaction.prompt.substring(0, 50)}...<br>
+                        <small>${interaction.timestamp}</small><br>
+                        <strong>Action:</strong> ${interaction.analysis.action_type}
+                    </div>
+                `;
+            });
+            
+            output.innerHTML = historyHTML;
+        }
+
+        // Ansible Functions
+        function installPackage() {
+            const packageName = document.getElementById('package-name').value;
+            const packageState = document.getElementById('package-state').value;
+            const targetHosts = document.getElementById('target-hosts').value;
+            const output = document.getElementById('ansible-output');
+            
+            if (!packageName || !targetHosts) {
+                output.innerHTML = '<div class="status error">❌ Please provide package name and target hosts</div>';
+                return;
+            }
+            
+            if (!sshConnected) {
+                output.innerHTML = '<div class="status error">❌ Please connect to SSH first</div>';
+                return;
+            }
+            
+            output.innerHTML = '<div class="status info">🚀 Installing package with Ansible...</div>';
+            
+            setTimeout(() => {
+                output.innerHTML = `
+                    <div class="status success">✅ Package ${packageName} installation completed!</div>
+                    <div class="command-output">
+PLAY [Install ${packageName}] ********************************************************
+
+TASK [Gathering Facts] ***************************************************************
+ok: [${targetHosts}]
+
+TASK [Ensure ${packageName} is ${packageState}] **************************************
+changed: [${targetHosts}]
+
+PLAY RECAP ***************************************************************************
+${targetHosts}                    : ok=2    changed=1    unreachable=0    failed=0
+                    </div>
+                `;
+            }, 3000);
+        }
+
+        function applyConfiguration() {
+            const configType = document.getElementById('config-type').value;
+            const targetHosts = document.getElementById('config-target-hosts').value;
+            const output = document.getElementById('ansible-output');
+            
+            if (!targetHosts) {
+                output.innerHTML = '<div class="status error">❌ Please provide target hosts</div>';
+                return;
+            }
+            
+            output.innerHTML = '<div class="status info">🔧 Applying configuration with Ansible...</div>';
+            
+            setTimeout(() => {
+                output.innerHTML = `
+                    <div class="status success">✅ ${configType} configuration completed!</div>
+                    <div class="command-output">
+PLAY [Configure ${configType}] *******************************************************
+
+TASK [Gathering Facts] ***************************************************************
+ok: [${targetHosts}]
+
+TASK [Install required packages] ****************************************************
+changed: [${targetHosts}]
+
+TASK [Configure services] ***********************************************************
+changed: [${targetHosts}]
+
+PLAY RECAP ***************************************************************************
+${targetHosts}                    : ok=3    changed=2    unreachable=0    failed=0
+                    </div>
+                `;
+            }, 3000);
+        }
+
+        function handleConfigTypeChange() {
+            const configType = document.getElementById('config-type');
+            const customConfigGroup = document.getElementById('custom-config-group');
+            
+            if (configType && configType.value === 'custom') {
+                customConfigGroup.style.display = 'block';
+            } else if (customConfigGroup) {
+                customConfigGroup.style.display = 'none';
+            }
+        }
+
+        // Terraform Functions
+        function generateTerraformCode() {
+            const description = document.getElementById('infra-description').value;
+            const provider = document.getElementById('cloud-provider').value;
+            const output = document.getElementById('terraform-output');
+            
+            if (!description) {
+                output.innerHTML = '<div class="status error">❌ Please provide infrastructure description</div>';
+                return;
+            }
+            
+            output.innerHTML = '<div class="status info">🧠 Generating Terraform code...</div>';
+            
+            setTimeout(() => {
+                const code = generateTerraformTemplate(provider, description);
+                terraformCode = code;
+                document.getElementById('terraform-code').value = code;
+                
+                output.innerHTML = `
+                    <div class="status success">✅ Terraform code generated successfully!</div>
+                    <div class="command-output">${code}</div>
+                `;
+            }, 2000);
+        }
+
+        function generateTerraformTemplate(provider, description) {
+            const templates = {
+                'aws': `# AWS Provider Configuration
+provider "aws" {
+  region = "us-west-2"
+}
+
+# Based on your description: ${description}
+
+# Security Group for SSH access
+resource "aws_security_group" "allow_ssh" {
+  name        = "allow_ssh"
+  description = "Allow SSH inbound traffic"
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name = "allow_ssh"
+  }
+}
+
+# EC2 Instance
+resource "aws_instance" "web_server" {
+  ami           = "ami-0c55b159cbfafe1f0"
+  instance_type = "t2.micro"
+  security_groups = [aws_security_group.allow_ssh.name]
+
+  tags = {
+    Name = "WebServer"
+  }
+}
+
+# Output the public IP
+output "instance_public_ip" {
+  value = aws_instance.web_server.public_ip
+}`,
+                'azure': `# Azure Provider Configuration
+provider "azurerm" {
+  features {}
+}
+
+# Based on your description: ${description}
+
+# Resource Group
+resource "azurerm_resource_group" "example" {
+  name     = "example-resources"
+  location = "West Europe"
+}
+
+# Virtual Machine
+resource "azurerm_linux_virtual_machine" "example" {
+  name                = "example-machine"
+  resource_group_name = azurerm_resource_group.example.name
+  location            = azurerm_resource_group.example.location
+  size                = "Standard_F2"
+  admin_username      = "adminuser"
+
+  os_disk {
+    caching              = "ReadWrite"
+    storage_account_type = "Standard_LRS"
+  }
+
+  source_image_reference {
+    publisher = "Canonical"
+    offer     = "UbuntuServer"
+    sku       = "16.04-LTS"
+    version   = "latest"
+  }
+}`,
+                'gcp': `# Google Cloud Provider Configuration
+provider "google" {
+  project = "your-project-id"
+  region  = "us-central1"
+  zone    = "us-central1-a"
+}
+
+# Based on your description: ${description}
+
+# Compute Instance
+resource "google_compute_instance" "vm_instance" {
+  name         = "terraform-instance"
+  machine_type = "f1-micro"
+
+  boot_disk {
+    initialize_params {
+      image = "debian-cloud/debian-9"
+    }
+  }
+
+  network_interface {
+    network = "default"
+    access_config {
+      // Ephemeral IP
+    }
+  }
+}`
+            };
+            
+            return templates[provider] || `# Generic Terraform Configuration
+# Based on your description: ${description}
+
+# Provider Configuration
+provider "PROVIDER_NAME" {
+  # Add provider-specific configuration here
+}
+
+# Resource definitions
+resource "PROVIDER_RESOURCE_TYPE" "example" {
+  # Add resource-specific configuration here
+}`;
+        }
+
+        function saveTerraformCode() {
+            terraformCode = document.getElementById('terraform-code').value;
+            document.getElementById('terraform-output').innerHTML = '<div class="status success">✅ Terraform code saved!</div>';
+        }
+
+        function executeTerraformCommand() {
+            const command = document.getElementById('terraform-command').value;
+            const autoApprove = document.getElementById('auto-approve').checked;
+            const output = document.getElementById('terraform-output');
+            
+            if (!terraformCode) {
+                output.innerHTML = '<div class="status error">❌ Please generate or enter Terraform code first</div>';
+                return;
+            }
+            
+            if (!sshConnected) {
+                output.innerHTML = '<div class="status error">❌ Please connect to SSH first</div>';
+                return;
+            }
+            
+            const cmdText = `terraform ${command}${autoApprove && (command === 'apply' || command === 'destroy') ? ' -auto-approve' : ''}`;
+            output.innerHTML = `<div class="status info">🚀 Running: ${cmdText}</div>`;
+            
+            setTimeout(() => {
+                const result = generateTerraformOutput(command);
+                output.innerHTML = `
+                    <div class="status success">✅ ${cmdText} completed successfully!</div>
+                    <div class="command-output">${result}</div>
+                `;
+            }, 3000);
+        }
+
+        function generateTerraformOutput(command) {
+            const outputs = {
+                'init': `Initializing the backend...
+
+Initializing provider plugins...
+- Checking for available provider plugins...
+- Downloading plugin for provider "aws" (hashicorp/aws) 3.74.0...
+
+Terraform has been successfully initialized!`,
+                'plan': `Refreshing Terraform state in-memory prior to plan...
+
+An execution plan has been generated and is shown below.
+Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # aws_instance.web_server will be created
+  + resource "aws_instance" "web_server" {
+      + ami                    = "ami-0c55b159cbfafe1f0"
+      + instance_type          = "t2.micro"
+      + id                     = (known after apply)
+      + public_ip              = (known after apply)
+    }
+
+Plan: 1 to add, 0 to change, 0 to destroy.`,
+                'apply': `aws_instance.web_server: Creating...
+aws_instance.web_server: Still creating... [10s elapsed]
+aws_instance.web_server: Still creating... [20s elapsed]
+aws_instance.web_server: Creation complete after 30s [id=i-1234567890abcdef0]
+
+Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+instance_public_ip = "54.123.45.67"`,
+                'destroy': `aws_instance.web_server: Destroying... [id=i-1234567890abcdef0]
+aws_instance.web_server: Still destroying... [id=i-1234567890abcdef0, 10s elapsed]
+aws_instance.web_server: Destruction complete after 20s
+
+Destroy complete! Resources: 1 destroyed.`
+            };
+            
+            return outputs[command] || `Terraform ${command} executed successfully.`;
+        }
+
+        // Kubernetes Functions
+        function getClusterInfo() {
+            const output = document.getElementById('k8s-output');
+            
+            if (!sshConnected) {
+                output.innerHTML = '<div class="status error">❌ Please connect to SSH first</div>';
+                return;
+            }
+            
+            output.innerHTML = '<div class="status info">📊 Getting cluster info...</div>';
+            
+            setTimeout(() => {
+                output.innerHTML = `
+                    <div class="status success">✅ Cluster info retrieved</div>
+                    <div class="command-output">
+Kubernetes control plane is running at https://192.168.1.100:6443
+CoreDNS is running at https://192.168.1.100:6443/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy
+Metrics-server is running at https://192.168.1.100:6443/api/v1/namespaces/kube-system/services/https:metrics-server:/proxy
+                    </div>
+                `;
+            }, 1500);
+        }
+
+        function getNodes() {
+            const output = document.getElementById('k8s-output');
+            
+            output.innerHTML = '<div class="status info">👥 Getting nodes...</div>';
+            
+            setTimeout(() => {
+                output.innerHTML = `
+                    <div class="status success">✅ Nodes listed</div>
+                    <div class="command-output">
+NAME           STATUS   ROLES                  AGE   VERSION   INTERNAL-IP    EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION      CONTAINER-RUNTIME
+master-node    Ready    control-plane,master   10d   v1.21.0   192.168.1.100   <none>        Ubuntu 20.04.2 LTS   5.4.0-74-generic   docker://20.10.6
+worker-node-1  Ready    <none>                 10d   v1.21.0   192.168.1.101   <none>        Ubuntu 20.04.2 LTS   5.4.0-74-generic   docker://20.10.6
+                    </div>
+                `;
+            }, 1500);
+        }
+
+        function getNamespaces() {
+            const output = document.getElementById('k8s-output');
+            
+            output.innerHTML = '<div class="status info">🔄 Getting namespaces...</div>';
+            
+            setTimeout(() => {
+                output.innerHTML = `
+                    <div class="status success">✅ Namespaces listed</div>
+                    <div class="command-output">
+NAME              STATUS   AGE
+default           Active   10d
+kube-system       Active   10d
+kube-public       Active   10d
+kube-node-lease   Active   10d
+                    </div>
+                `;
+            }, 1500);
+        }
+
+        function listPods() {
+            const namespace = document.getElementById('pod-namespace').value;
+            const output = document.getElementById('k8s-output');
+            
+            output.innerHTML = '<div class="status info">📋 Listing pods...</div>';
+            
+            setTimeout(() => {
+                output.innerHTML = `
+                    <div class="status success">✅ Pods listed</div>
+                    <div class="command-output">
+NAME                                READY   STATUS    RESTARTS   AGE
+nginx-deployment-74fb88d77f-2dk5m   1/1     Running   0          2d
+nginx-deployment-74fb88d77f-8kmn7   1/1     Running   0          2d
+web-app-6d4cf56db6-xyz89            1/1     Running   1          1d
+                    </div>
+                `;
+            }, 1500);
+        }
+
+        function describePod() {
+            const podName = document.getElementById('pod-name').value;
+            const output = document.getElementById('k8s-output');
+            
+            if (!podName) {
+                output.innerHTML = '<div class="status error">❌ Please enter a pod name</div>';
+                return;
+            }
+            
+            output.innerHTML = '<div class="status info">🔍 Describing pod...</div>';
+            
+            setTimeout(() => {
+                output.innerHTML = `
+                    <div class="status success">✅ Pod described</div>
+                    <div class="command-output">
+Name:         ${podName}
+Namespace:    default
+Priority:     0
+Node:         worker-node-1/192.168.1.101
+Start Time:   Wed, 12 Dec 2023 10:30:00 +0000
+Labels:       app=nginx
+              pod-template-hash=74fb88d77f
+Status:       Running
+IP:           10.244.1.5
+                    </div>
+                `;
+            }, 1500);
+        }
+
+        function getPodLogs() {
+            const podName = document.getElementById('pod-name').value;
+            const output = document.getElementById('k8s-output');
+            
+            if (!podName) {
+                output.innerHTML = '<div class="status error">❌ Please enter a pod name</div>';
+                return;
+            }
+            
+            output.innerHTML = '<div class="status info">📜 Getting pod logs...</div>';
+            
+            setTimeout(() => {
+                output.innerHTML = `
+                    <div class="status success">✅ Pod logs retrieved</div>
+                    <div class="command-output">
+2023/12/14 10:30:15 [notice] 1#1: using the "epoll" event method
+2023/12/14 10:30:15 [notice] 1#1: nginx/1.21.6
+2023/12/14 10:30:15 [notice] 1#1: built by gcc 10.2.1 20210110 (Debian 10.2.1-6)
+2023/12/14 10:30:15 [notice] 1#1: OS: Linux 5.4.0-74-generic
+2023/12/14 10:30:15 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 1048576:1048576
+2023/12/14 10:30:15 [notice] 1#1: start worker processes
+                    </div>
+                `;
+            }, 1500);
+        }
+
+        function listDeployments() {
+            const output = document.getElementById('k8s-output');
+            
+            output.innerHTML = '<div class="status info">📋 Listing deployments...</div>';
+            
+            setTimeout(() => {
+                output.innerHTML = `
+                    <div class="status success">✅ Deployments listed</div>
+                    <div class="command-output">
+NAME               READY   UP-TO-DATE   AVAILABLE   AGE
+nginx-deployment   2/2     2            2           2d
+web-app           1/1     1            1           1d
+                    </div>
+                `;
+            }, 1500);
+        }
+
+        function describeDeployment() {
+            const deploymentName = document.getElementById('deployment-name').value;
+            const output = document.getElementById('k8s-output');
+            
+            if (!deploymentName) {
+                output.innerHTML = '<div class="status error">❌ Please enter a deployment name</div>';
+                return;
+            }
+            
+            output.innerHTML = '<div class="status info">🔍 Describing deployment...</div>';
+            
+            setTimeout(() => {
+                output.innerHTML = `
+                    <div class="status success">✅ Deployment described</div>
+                    <div class="command-output">
+Name:                   ${deploymentName}
+Namespace:              default
+CreationTimestamp:      Wed, 12 Dec 2023 08:30:00 +0000
+Labels:                 app=nginx
+Replicas:               2 desired | 2 updated | 2 total | 2 available | 0 unavailable
+StrategyType:           RollingUpdate
+                    </div>
+                `;
+            }, 1500);
+        }
+
+        function scaleDeployment() {
+            const deploymentName = document.getElementById('deployment-name').value;
+            const replicas = document.getElementById('replicas').value;
+            const output = document.getElementById('k8s-output');
+            
+            if (!deploymentName) {
+                output.innerHTML = '<div class="status error">❌ Please enter a deployment name</div>';
+                return;
+            }
+            
+            output.innerHTML = '<div class="status info">⚖️ Scaling deployment...</div>';
+            
+            setTimeout(() => {
+                output.innerHTML = `
+                    <div class="status success">✅ Deployment ${deploymentName} scaled to ${replicas} replicas</div>
+                    <div class="command-output">deployment.apps/${deploymentName} scaled</div>
+                `;
+            }, 2000);
+        }
+
+        function listServices() {
+            const output = document.getElementById('k8s-output');
+            
+            output.innerHTML = '<div class="status info">📋 Listing services...</div>';
+            
+            setTimeout(() => {
+                output.innerHTML = `
+                    <div class="status success">✅ Services listed</div>
+                    <div class="command-output">
+NAME         TYPE        CLUSTER-IP       EXTERNAL-IP   PORTS        AGE
+kubernetes   ClusterIP   10.96.0.1        <none>        443/TCP        10d
+nginx-svc    NodePort    10.96.123.45     <none>        80:30080/TCP   2d
+web-app-svc  ClusterIP   10.96.234.56     <none>        8080/TCP       1d
+                    </div>
+                `;
+            }, 1500);
+        }
+
+        function describeService() {
+            const serviceName = document.getElementById('service-name').value;
+            const output = document.getElementById('k8s-output');
+            
+            if (!serviceName) {
+                output.innerHTML = '<div class="status error">❌ Please enter a service name</div>';
+                return;
+            }
+            
+            output.innerHTML = '<div class="status info">🔍 Describing service...</div>';
+            
+            setTimeout(() => {
+                output.innerHTML = `
+                    <div class="status success">✅ Service described</div>
+                    <div class="command-output">
+Name:                     ${serviceName}
+Namespace:                default
+Labels:                   app=nginx
+Selector:                 app=nginx
+Type:                     NodePort
+IP Family Policy:        SingleStack
+IP Families:             IPv4
+IP:                       10.96.123.45
+IPs:                      10.96.123.45
+Port:                     <unset>  80/TCP
+TargetPort:               80/TCP
+NodePort:                 <unset>  30080/TCP
+Endpoints:                10.244.1.5:80,10.244.2.5:80
+                    </div>
+                `;
+            }, 1500);
+        }
+
+        function runCustomKubectl() {
+            const command = document.getElementById('custom-kubectl').value;
+            const output = document.getElementById('k8s-output');
+            
+            if (!command) {
+                output.innerHTML = '<div class="status error">❌ Please enter a kubectl command</div>';
+                return;
+            }
+            
+            output.innerHTML = '<div class="status info">▶️ Running kubectl command...</div>';
+            
+            setTimeout(() => {
+                output.innerHTML = `
+                    <div class="status success">✅ kubectl ${command} executed</div>
+                    <div class="command-output">Command output for: kubectl ${command}</div>
+                `;
+            }, 1500);
+        }
+
+        // Computer Vision Functions
+        function startWebcamDetection() {
+            const output = document.getElementById('cv-output');
+            const statusDiv = document.getElementById('detection-status');
+            const webcamContainer = document.getElementById('webcam-container');
+            
+            statusDiv.innerHTML = '<div class="status info">🎥 Starting webcam...</div>';
+            
+            // Request webcam access
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                navigator.mediaDevices.getUserMedia({ video: true })
+                    .then(function(stream) {
+                        const video = document.createElement('video');
+                        video.srcObject = stream;
+                        video.autoplay = true;
+                        video.style.width = '100%';
+                        video.style.maxWidth = '500px';
+                        video.style.borderRadius = '10px';
+                        video.style.marginTop = '1rem';
+                        
+                        webcamContainer.innerHTML = '';
+                        webcamContainer.appendChild(video);
+                        
+                        statusDiv.innerHTML = '<div class="status success">✅ Webcam started. Simulating hand detection...</div>';
+                        
+                        // Simulate hand detection after 3 seconds
+                        setTimeout(() => {
+                            simulateHandDetection();
+                        }, 3000);
+                        
+                        // Stop video after 10 seconds
+                        setTimeout(() => {
+                            stream.getTracks().forEach(track => track.stop());
+                            webcamContainer.innerHTML = '<p>Video capture completed</p>';
+                        }, 10000);
+                    })
+                    .catch(function(error) {
+                        statusDiv.innerHTML = '<div class="status error">❌ Could not access webcam: ' + error.message + '</div>';
+                        // Simulate detection anyway
+                        setTimeout(() => {
+                            simulateHandDetection();
+                        }, 2000);
+                    });
+            } else {
+                statusDiv.innerHTML = '<div class="status error">❌ Webcam not supported by browser</div>';
+                // Simulate detection anyway
+                setTimeout(() => {
+                    simulateHandDetection();
+                }, 2000);
+            }
+        }
+
+        function simulateHandDetection() {
+            const statusDiv = document.getElementById('detection-status');
+            const output = document.getElementById('cv-output');
+            
+            // Simulate random finger detection
+            const gestures = [
+                { fingers: [1,1,1,1,1], count: 5, description: "All 5 fingers up" },
+                { fingers: [0,1,1,0,0], count: 2, description: "Index and middle fingers up" },
+                { fingers: [0,1,1,1,0], count: 3, description: "Index, middle, and ring fingers up" },
+                { fingers: [0,1,1,1,1], count: 4, description: "All fingers except thumb up" },
+                { fingers: [0,1,0,0,0], count: 1, description: "Only index finger up" }
+            ];
+            
+            const randomGesture = gestures[Math.floor(Math.random() * gestures.length)];
+            
+            statusDiv.innerHTML = `<div class="status success">✅ Hand detected! ${randomGesture.description}</div>`;
+            
+            // Simulate AWS EC2 instance launch
+            setTimeout(() => {
+                const region = document.getElementById('aws-region').value;
+                const instanceType = document.getElementById('aws-instance-type').value;
+                const timestamp = new Date().toLocaleString();
+                
+                for (let i = 0; i < randomGesture.count; i++) {
+                    awsInstances.push({
+                        id: `i-${Math.random().toString(36).substr(2, 17)}`,
+                        type: instanceType,
+                        region: region,
+                        timestamp: timestamp
+                    });
+                }
+                
+                output.innerHTML = `
+                    <div class="status success">✅ Successfully launched ${randomGesture.count} EC2 instance(s) of type ${instanceType}</div>
+                    <div class="command-output">
+Instances created:
+${awsInstances.slice(-randomGesture.count).map(instance => `- ${instance.id} (${instance.type})`).join('\n')}
+                    </div>
+                `;
+                
+                updateInstancesList();
+            }, 2000);
+        }
+
+        function updateInstancesList() {
+            const instancesList = document.getElementById('instances-list');
+            
+            if (awsInstances.length === 0) {
+                instancesList.innerHTML = '<div class="status info">No EC2 instances have been launched yet.</div>';
+                return;
+            }
+            
+            let instancesHTML = `<h4>Total instances: ${awsInstances.length}</h4>`;
+            instancesHTML += '<div style="overflow-x: auto;"><table style="width: 100%; border-collapse: collapse; margin: 1rem 0;">';
+            instancesHTML += '<tr style="background: rgba(255,255,255,0.1);"><th style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);">Instance ID</th><th style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);">Type</th><th style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);">Region</th><th style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);">Created</th></tr>';
+            
+            awsInstances.forEach(instance => {
+                instancesHTML += `<tr><td style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);">${instance.id}</td><td style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);">${instance.type}</td><td style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);">${instance.region}</td><td style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);">${instance.timestamp}</td></tr>`;
+            });
+            
+            instancesHTML += '</table></div>';
+            instancesList.innerHTML = instancesHTML;
+        }
+
+        function terminateAllInstances() {
+            const output = document.getElementById('cv-output');
+            if (awsInstances.length === 0) {
+                output.innerHTML = '<div class="status info">No instances to terminate</div>';
+                return;
+            }
+            if (!confirm('Are you sure you want to terminate all EC2 instances?')) return;
+            output.innerHTML = '<div class="status info">❌ Terminating all instances...</div>';
+            setTimeout(() => {
+                const count = awsInstances.length;
+                awsInstances = [];
+                output.innerHTML = `
+                    <div class="status success">✅ All ${count} instances have been terminated.</div>
+                `;
+                updateInstancesList();
+            }, 3000);
+        }
+
+        // Utility Functions
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set up event listeners
+            const configTypeSelect = document.getElementById('config-type');
+            if (configTypeSelect) {
+                configTypeSelect.addEventListener('change', handleConfigTypeChange);
+            }
+            
+            // Initialize empty states
+            updateInstancesList();
+            
+            // Add some welcome animation
+            setTimeout(() => {
+                const cards = document.querySelectorAll('.feature-card');
+                cards.forEach((card, index) => {
+                    setTimeout(() => {
+                        card.style.transform = 'translateY(0) scale(1)';
+                        card.style.opacity = '1';
+                    }, index * 100);
+                });
+            }, 500);
+        });
+
+        // Add some interactive elements
+        document.addEventListener('mousemove', function(e) {
+            const cursor = document.querySelector('.cursor');
+            if (!cursor) {
+                const cursorEl = document.createElement('div');
+                cursorEl.className = 'cursor';
+                cursorEl.style.position = 'fixed';
+                cursorEl.style.width = '20px';
+                cursorEl.style.height = '20px';
+                cursorEl.style.background = 'radial-gradient(circle, rgba(102, 126, 234, 0.8) 0%, transparent 70%)';
+                cursorEl.style.borderRadius = '50%';
+                cursorEl.style.pointerEvents = 'none';
+                cursorEl.style.zIndex = '9999';
+                cursorEl.style.transition = 'transform 0.1s ease';
+                document.body.appendChild(cursorEl);
+            }
+            
+            const cursorElement = document.querySelector('.cursor');
+            if (cursorElement) {
+                cursorElement.style.left = e.clientX - 10 + 'px';
+                cursorElement.style.top = e.clientY - 10 + 'px';
+            }
+        });
+
+        // Add particle effect for buttons
+        function createParticleEffect(element) {
+            const rect = element.getBoundingClientRect();
+            const particles = 6;
+            
+            for (let i = 0; i < particles; i++) {
+                const particle = document.createElement('div');
+                particle.style.position = 'fixed';
+                particle.style.width = '4px';
+                particle.style.height = '4px';
+                particle.style.background = '#667eea';
+                particle.style.borderRadius = '50%';
+                particle.style.pointerEvents = 'none';
+                particle.style.zIndex = '9999';
+                
+                const startX = rect.left + rect.width / 2;
+                const startY = rect.top + rect.height / 2;
+                
+                particle.style.left = startX + 'px';
+                particle.style.top = startY + 'px';
+                
+                document.body.appendChild(particle);
+                
+                const angle = (Math.PI * 2 * i) / particles;
+                const velocity = 100;
+                const vx = Math.cos(angle) * velocity;
+                const vy = Math.sin(angle) * velocity;
+                
+                let x = 0;
+                let y = 0;
+                let opacity = 1;
+                
+                const animate = () => {
+                    x += vx * 0.016;
+                    y += vy * 0.016;
+                    opacity -= 0.02;
+                    
+                    particle.style.transform = `translate(${x}px, ${y}px)`;
+                    particle.style.opacity = opacity;
+                    
+                    if (opacity > 0) {
+                        requestAnimationFrame(animate);
+                    } else {
+                        document.body.removeChild(particle);
+                    }
+                };
+                
+                requestAnimationFrame(animate);
+            }
+        }
+
+        // Add click effects to buttons
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('btn')) {
+                createParticleEffect(e.target);
+            }
+        });
+
+        // Keyboard shortcuts (fix: use data-tool for mapping)
+        document.addEventListener('keydown', function(e) {
+            // Ctrl+1 through Ctrl+9 for quick tool switching
+            if (e.ctrlKey && e.key >= '1' && e.key <= '9') {
+                e.preventDefault();
+                const menuItems = document.querySelectorAll('.menu-item');
+                const index = parseInt(e.key) - 1;
+                if (menuItems[index]) {
+                    menuItems[index].click();
+                }
+            }
+            // Escape to go back to home
+            if (e.key === 'Escape') {
+                const homeBtn = document.querySelector('.menu-item[data-tool="home"]');
+                if (homeBtn) homeBtn.click();
+            }
+        });
+
+        // Add loading states for better UX
+        function showLoadingState(element, text = 'Loading...') {
+            const originalContent = element.innerHTML;
+            element.innerHTML = `<div class="loading"></div> ${text}`;
+            element.disabled = true;
+            
+            return () => {
+                element.innerHTML = originalContent;
+                element.disabled = false;
+            };
+        }
+
+        // Add toast notifications
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.style.position = 'fixed';
+            toast.style.top = '20px';
+            toast.style.right = '20px';
+            toast.style.padding = '1rem 2rem';
+            toast.style.borderRadius = '10px';
+            toast.style.color = 'white';
+            toast.style.zIndex = '10000';
+            toast.style.animation = 'slideInRight 0.3s ease-out';
+            
+            switch (type) {
+                case 'success':
+                    toast.style.background = 'var(--success-gradient)';
+                    break;
+                case 'error':
+                    toast.style.background = 'var(--error-gradient)';
+                    break;
+                default:
+                    toast.style.background = 'var(--secondary-gradient)';
+            }
+            
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideOutRight 0.3s ease-in forwards';
+                setTimeout(() => {
+                    document.body.removeChild(toast);
+                }, 300);
+            }, 3000);
+        }
+
+        // Add CSS animations for toast
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            
+            @keyframes slideOutRight {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+            
+            .cursor {
+                mix-blend-mode: difference;
+            }
+            
+            @media (max-width: 768px) {
+                .cursor {
+                    display: none;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Add help tooltip system
+        function initializeTooltips() {
+            const tooltipElements = document.querySelectorAll('[data-tooltip]');
+            
+            tooltipElements.forEach(element => {
+                element.addEventListener('mouseenter', function(e) {
+                    const tooltip = document.createElement('div');
+                    tooltip.className = 'tooltip';
+                    tooltip.textContent = e.target.getAttribute('data-tooltip');
+                    tooltip.style.position = 'absolute';
+                    tooltip.style.background = 'rgba(0,0,0,0.8)';
+                    tooltip.style.color = 'white';
+                    tooltip.style.padding = '0.5rem';
+                    tooltip.style.borderRadius = '5px';
+                    tooltip.style.fontSize = '0.8rem';
+                    tooltip.style.pointerEvents = 'none';
+                    tooltip.style.zIndex = '10001';
+                    tooltip.style.whiteSpace = 'nowrap';
+                    
+                    document.body.appendChild(tooltip);
+                    
+                    const rect = e.target.getBoundingClientRect();
+                    tooltip.style.left = rect.left + rect.width / 2 - tooltip.offsetWidth / 2 + 'px';
+                    tooltip.style.top = rect.top - tooltip.offsetHeight - 5 + 'px';
+                    
+                    e.target._tooltip = tooltip;
+                });
+                
+                element.addEventListener('mouseleave', function(e) {
+                    if (e.target._tooltip) {
+                        document.body.removeChild(e.target._tooltip);
+                        e.target._tooltip = null;
+                    }
+                });
+            });
+        }
+
+        // Initialize tooltips on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(initializeTooltips, 1000);
+        });
+
+        // Add search functionality
+        function initializeSearch() {
+            const searchBox = document.createElement('input');
+            searchBox.type = 'text';
+            searchBox.placeholder = '🔍 Search tools...';
+            searchBox.style.width = '100%';
+            searchBox.style.padding = '0.8rem';
+            searchBox.style.marginBottom = '1rem';
+            searchBox.style.border = '1px solid rgba(255, 255, 255, 0.2)';
+            searchBox.style.borderRadius = '8px';
+            searchBox.style.background = 'rgba(255, 255, 255, 0.1)';
+            searchBox.style.color = 'var(--text-light)';
+            searchBox.style.backdropFilter = 'blur(5px)';
+            
+            const sidebar = document.querySelector('.sidebar');
+            sidebar.insertBefore(searchBox, sidebar.querySelector('nav'));
+            
+            searchBox.addEventListener('input', function(e) {
+                const query = e.target.value.toLowerCase();
+                const menuItems = document.querySelectorAll('.menu-item');
+                
+                menuItems.forEach(item => {
+                    const text = item.textContent.toLowerCase();
+                    if (text.includes(query)) {
+                        item.style.display = 'block';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        }
+
+        // Initialize search
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(initializeSearch, 500);
+        });
+
+        // API endpoint for SSH command execution
+        const SSH_API_URL = 'http://localhost:5000/ssh/command';
+
+        // Execute command via SSH
+        function executeSSHCommand(command) {
+            return fetch(SSH_API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ command: command })
+            })
+            .then(response => response.json())
+            .catch(error => ({ success: false, output: error.message }));
+        }
+
+        // Test SSH command execution
+        function testSSHCommand() {
+            const command = 'ls -la';
+            const output = document.getElementById('command-output');
+            
+            output.innerHTML = '<div class="status info">🔄 Testing SSH command execution...</div>';
+            
+            executeSSHCommand(command)
+                .then(result => {
+                    if (result.success) {
+                        output.innerHTML = `
+                            <div class="status success">✅ Command executed successfully</div>
+                            <div class="command-output">${result.output}</div>
+                        `;
+                    } else {
+                        output.innerHTML = `<div class="status error">❌ ${result.output}</div>`;
+                    }
+                });
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Test SSH command execution on load (for demo purposes)
+            setTimeout(testSSHCommand, 1000);
+        });
+
+        console.log('🚀 DevOps Multi-Tool Platform Loaded Successfully!');
+        console.log('💡 Use Ctrl+1-9 for quick tool switching, Escape to go home');
+    </script>
+</body>
+</html>
